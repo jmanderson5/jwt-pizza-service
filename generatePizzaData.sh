@@ -6,11 +6,11 @@
 # or:
 #   ./generatePizzaData.sh http://localhost:3000
 # or:
-#   ./generatePizzaData.sh https://pizza-service.yourdomainname.click
+#   ./generatePizzaData.sh https://pizza-service.benjaminanderson.me
 
 set -e
 
-host="${1:-http://localhost:3000}"
+host="${1:-https://pizza-service.benjaminanderson.me}"
 
 echo "Target host: $host"
 
