@@ -104,6 +104,33 @@ jobs:
         with:
           name: package
 
+      - name: Configure Grafana metrics
+        env:
+          METRICS_ENDPOINT_URL: ${{ secrets.METRICS_ENDPOINT_URL }}
+          METRICS_ACCOUNT_ID: ${{ secrets.METRICS_ACCOUNT_ID }}
+          METRICS_API_KEY: ${{ secrets.METRICS_API_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+
+          const metrics = {
+            source: 'jwt-pizza-service',
+            endpointUrl: process.env.METRICS_ENDPOINT_URL,
+            accountId: process.env.METRICS_ACCOUNT_ID,
+            apiKey: process.env.METRICS_API_KEY,
+          };
+
+          if (!metrics.endpointUrl || !metrics.accountId || !metrics.apiKey) {
+            throw new Error('Missing Grafana credentials');
+          }
+
+          fs.appendFileSync(
+            'config.js',
+            '\nmodule.exports.metrics = ' +
+            JSON.stringify(metrics) + ';\n'
+          );
+          NODE    
+
       - name: Create OIDC token to AWS
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
