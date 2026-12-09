@@ -4,6 +4,7 @@ const { Role, DB } = require('../database/database.js');
 const { authRouter } = require('./authRouter.js');
 const { asyncHandler, StatusCodeError } = require('../endpointHelper.js');
 const metrics = require('../metrics.js');
+const logger = require('../logger.js');
 
 const orderRouter = express.Router();
 
@@ -89,6 +90,14 @@ orderRouter.post(
     let success = false;
 
     try {
+      logger.factoryRequest({
+        diner: {
+          id: req.user.id,
+          name: req.user.name,
+          email: req.user.email,
+        },
+        order,
+      });
       const r = await fetch(
         `${config.factory.url}/api/order`,
         {
@@ -110,6 +119,7 @@ orderRouter.post(
       );
 
       const j = await r.json();
+      logger.factoryRespoinse(r.status, j);
       success = r.ok;
 
       if (r.ok) {
