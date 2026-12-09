@@ -119,7 +119,7 @@ orderRouter.post(
       );
 
       const j = await r.json();
-      logger.factoryRespoinse(r.status, j);
+      logger.factoryResponse(r.status, j);
       success = r.ok;
 
       if (r.ok) {
