@@ -1,6 +1,13 @@
-
 {
   "collectCoverage": true,
+  "testPathIgnorePatterns": [
+    "/node_modules/",
+    "<rootDir>/dist/"
+  ],
+  "coveragePathIgnorePatterns": [
+    "/node_modules/",
+    "<rootDir>/dist/"
+  ],
   "coverageReporters": [
     "json-summary",
     "text"
