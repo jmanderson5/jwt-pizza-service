@@ -79,14 +79,15 @@ orderRouter.put(
   '/chaos/:state',
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
-    if (req.user.isRole(Role.Admin)) {
-      if (!req.user.isRole(Role.Admin)) {
-        throw new StatusCodeError('Forbidden', 403);
-      }
+    if (!req.user.isRole(Role.Admin)) {
+      throw new StatusCodeError('Forbidden', 403);
+    }
 
-      if (!['true', 'false'].includes(req.params.state)) {
-        throw new StatusCodeError('Invalid chaos state', 400);
-      }
+    if (!['true', 'false'].includes(req.params.state)) {
+      throw new StatusCodeError('Invalid chaos state', 400);
+    }
+
+    if (req.user.isRole(Role.Admin)) {
       enableChaos = req.params.state === 'true';
     }
 
@@ -94,12 +95,17 @@ orderRouter.put(
   })
 );
 
-orderRouter.post('/', (req, res, next) => {
-  if (enableChaos && Math.random() < 0.5) {
-    throw new StatusCodeError('Chaos monkey', 500);
+orderRouter.post(
+  '/',
+  authRouter.authenticateToken,
+  (req, res, next) => {
+    if (enableChaos && Math.random() < 0.5) {
+      metrics.pizzaPurchase(false, 0);
+      throw new StatusCodeError('Chaos monkey', 500);
+    }
+    next();
   }
-  next();
-});
+);
 
 // createOrder
 orderRouter.post(
