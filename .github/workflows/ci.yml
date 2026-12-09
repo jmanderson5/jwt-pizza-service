@@ -55,6 +55,12 @@ jobs:
               url: 'https://pizza-factory.cs329.click',
               apiKey: '${{ secrets.FACTORY_API_KEY }}',
             },
+            logging: {
+              source: 'jwt-pizza-service',
+              accountId: '',
+              endpointUrl: '',
+              apiKey: '',
+            },
           };" > src/config.js
 
       - name: Tests
@@ -132,7 +138,36 @@ jobs:
 
             console.log("Grafana metrics configured successfully");
           '
+      
+      - name: Configure Grafana logging
+        env:
+          LOGGING_ENDPOINT_URL: ${{ secrets.LOGGING_ENDPOINT_URL }}
+          LOGGING_ACCOUNT_ID: ${{ secrets.LOGGING_ACCOUNT_ID }}
+          LOGGING_API_KEY: ${{ secrets.LOGGING_API_KEY }}
+        run: |
+          node -e '
+            const fs = require("fs");
 
+            const logging = {
+              source: "jwt-pizza-service",
+              endpointUrl: process.env.LOGGING_ENDPOINT_URL,
+              accountId: process.env.LOGGING_ACCOUNT_ID,
+              apiKey: process.env.LOGGING_API_KEY,
+            };
+
+            if (!logging.endpointUrl || !logging.accountId || !logging.apiKey) {
+              throw new Error("Missing Grafana logging credentials");
+            }
+
+            fs.appendFileSync(
+              "config.js",
+              "\nmodule.exports.logging = " +
+              JSON.stringify(logging) + ";\n"
+            );
+
+            console.log("Grafana logging configured successfully");
+          '
+          
       - name: Create OIDC token to AWS
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
