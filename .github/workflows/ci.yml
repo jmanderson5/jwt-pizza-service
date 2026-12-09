@@ -167,7 +167,7 @@ jobs:
 
             console.log("Grafana logging configured successfully");
           '
-          
+
       - name: Create OIDC token to AWS
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
@@ -193,6 +193,13 @@ jobs:
         run: |
           docker build --platform=linux/arm64 -t $ECR_REGISTRY/$ECR_REPOSITORY --push .
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:latest" >>  $GITHUB_OUTPUT
+
+      - name: Annotate deployment in Grafana
+        run: |
+          curl -s -X POST https://vastfreesia2825.grafana.net/api/annotations \
+          -H "Authorization: Bearer ${{ secrets.GRAFANA_ACCESS_TOKEN }}" \
+          -H "Content-Type: application/json" \
+          -d '{"dashboardUID":"jm67qxz", "panelId":4, "tags":["backend","production"], "text":"Version '"$version"' deployed" }'    
 
   release:
     needs:
